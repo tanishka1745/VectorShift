@@ -1,6 +1,6 @@
 # VectorShift Integrations Technical Assessment
 
-A full-stack application that connects to third-party services (HubSpot, Notion, Airtable) via OAuth2 and loads data from their APIs.
+A full-stack integration platform that connects to third-party services (HubSpot, Notion, Airtable) via OAuth2 and loads CRM data from their APIs into a unified view.
 
 ## Tech Stack
 
