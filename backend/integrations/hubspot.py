@@ -7,6 +7,7 @@ import base64
 from urllib.parse import urlencode
 
 import httpx
+import requests
 from fastapi import Request, HTTPException
 from fastapi.responses import HTMLResponse
 
@@ -110,10 +111,49 @@ async def get_hubspot_credentials(user_id, org_id):
 
 
 def create_integration_item_metadata_object(response_json, item_type: str) -> IntegrationItem:
-    # TODO
-    pass
+    """Creates an IntegrationItem from a HubSpot CRM object response."""
+    properties = response_json.get('properties', {}) or {}
+
+    if item_type == 'Contact':
+        first = properties.get('firstname') or ''
+        last = properties.get('lastname') or ''
+        name = (f'{first} {last}').strip() or properties.get('email') or 'Unnamed Contact'
+    elif item_type == 'Company':
+        name = properties.get('name') or 'Unnamed Company'
+    elif item_type == 'Deal':
+        name = properties.get('dealname') or 'Unnamed Deal'
+    else:
+        name = response_json.get('id', 'Unknown')
+
+    return IntegrationItem(
+        id=f"{response_json.get('id')}_{item_type}",
+        type=item_type,
+        name=name,
+        creation_time=response_json.get('createdAt'),
+        last_modified_time=response_json.get('updatedAt'),
+        parent_id=None,
+    )
 
 
 async def get_items_hubspot(credentials) -> list[IntegrationItem]:
-    # TODO
-    pass
+    """Fetches contacts, companies, and deals from HubSpot CRM."""
+    credentials = json.loads(credentials) if isinstance(credentials, str) else credentials
+    access_token = credentials.get('access_token')
+    headers = {'Authorization': f'Bearer {access_token}'}
+
+    endpoints = [
+        ('https://api.hubapi.com/crm/v3/objects/contacts', 'Contact'),
+        ('https://api.hubapi.com/crm/v3/objects/companies', 'Company'),
+        ('https://api.hubapi.com/crm/v3/objects/deals', 'Deal'),
+    ]
+
+    items: list[IntegrationItem] = []
+    for url, item_type in endpoints:
+        response = requests.get(url, headers=headers, params={'limit': 100})
+        if response.status_code != 200:
+            continue
+        for result in response.json().get('results', []):
+            items.append(create_integration_item_metadata_object(result, item_type))
+
+    print(f'list_of_integration_item_metadata: {items}')
+    return items
