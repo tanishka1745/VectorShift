@@ -13,6 +13,8 @@ A full-stack integration platform that connects to third-party services (HubSpot
 ```
 ├── backend/
 │   ├── main.py                        # FastAPI app with all routes
+│   ├── config.py                      # Environment variable configuration
+│   ├── .env.example                   # Template for environment variables
 │   ├── redis_client.py                # Async Redis helper functions
 │   └── integrations/
 │       ├── integration_item.py        # IntegrationItem data model
@@ -44,7 +46,16 @@ A full-stack integration platform that connects to third-party services (HubSpot
 redis-server
 ```
 
-### 2. Start Backend
+### 2. Configure Environment Variables
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+Edit `.env` and fill in your OAuth credentials for HubSpot, Notion, and Airtable.
+
+### 3. Start Backend
 
 ```bash
 cd backend
@@ -54,7 +65,7 @@ python3 -m uvicorn main:app --reload
 
 Backend runs at http://localhost:8000
 
-### 3. Start Frontend
+### 4. Start Frontend
 
 ```bash
 cd frontend
