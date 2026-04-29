@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import {
     Box,
     Button,
-    CircularProgress,
-    Typography,
+    CircularProgress
 } from '@mui/material';
 import axios from 'axios';
 
@@ -60,36 +59,25 @@ export const HubspotIntegration = ({ user, org, integrationParams, setIntegratio
     }, []);
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-            <Typography variant="body2" color="text.secondary">
-                {isConnected
-                    ? 'Successfully connected to HubSpot'
-                    : 'Authorize access to your HubSpot account'}
-            </Typography>
-            <Button
-                variant="contained"
-                onClick={isConnected ? undefined : handleConnectClick}
-                color={isConnected ? 'success' : 'primary'}
-                disabled={isConnecting}
-                sx={{
-                    minWidth: 200,
-                    py: 1.2,
-                    pointerEvents: isConnected ? 'none' : 'auto',
-                    cursor: isConnected ? 'default' : 'pointer',
-                    boxShadow: isConnected
-                        ? '0 4px 14px rgba(76, 175, 80, 0.4)'
-                        : '0 4px 14px rgba(108, 99, 255, 0.4)',
-                    '&:hover': {
-                        boxShadow: '0 6px 20px rgba(108, 99, 255, 0.5)',
-                    },
-                }}
-            >
-                {isConnected
-                    ? 'HubSpot Connected'
-                    : isConnecting
-                    ? <CircularProgress size={22} color="inherit" />
-                    : 'Connect to HubSpot'}
-            </Button>
+        <>
+        <Box sx={{mt: 2}}>
+            Parameters
+            <Box display='flex' alignItems='center' justifyContent='center' sx={{mt: 2}}>
+                <Button
+                    variant='contained'
+                    onClick={isConnected ? () => {} : handleConnectClick}
+                    color={isConnected ? 'success' : 'primary'}
+                    disabled={isConnecting}
+                    style={{
+                        pointerEvents: isConnected ? 'none' : 'auto',
+                        cursor: isConnected ? 'default' : 'pointer',
+                        opacity: isConnected ? 1 : undefined
+                    }}
+                >
+                    {isConnected ? 'HubSpot Connected' : isConnecting ? <CircularProgress size={20} /> : 'Connect to HubSpot'}
+                </Button>
+            </Box>
         </Box>
+      </>
     );
 };
